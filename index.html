@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>HUE ARCHIVE — 1:1 Color Makeup Compare</title>
+  <meta name="claude:search" content="HUE ARCHIVE, an achromatic gallery-style comparison app for color makeup: twenty-four popular K-beauty and department store lip, cheek and eyeshadow palette products on a white, grey and charcoal interface so only the makeup colors stand out. Each card opens with a 52px rectangular swatch of the product's real shade, a texture label such as GLOSSY, VELVET, MATTE or SHIMMER, and a mini spec bar with five-dot gauges for payoff, gloss and wear. Tabs, search and filters for personal color season, finish and price. Tapping a card opens a detail sheet with texture, color mood, wear, skin tone, price per gram and K-beauty tips. Comparing two picks starts with a dual split swatch where both shades sit edge to edge, labelled with warm or cool tone, lightness (L*) and texture, followed by two minimal warm–cool and deep–light track bars with a filled and an outlined marker for each product. Korean, Traditional Chinese and Japanese with prices in won, NT dollars or yen, plus a wishlist pouch." />
+  <!-- 인라인 파비콘: 서버로 열 때 favicon.ico 404 콘솔 에러 방지 -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181B'/%3E%3Crect x='7' y='9' width='9' height='14' fill='%23E4E4E7'/%3E%3Crect x='16' y='9' width='9' height='14' fill='%2371717A'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <!-- 본문: Pretendard + Noto Sans TC·JP -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 상단 바: 로고 · 언어 · 내 파우치만 (부제·장식 없음) -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <h1 class="logo">HUE ARCHIVE</h1>
+      <div class="topbar__actions">
+        <div class="lang-switch" id="lang-switch" role="group" data-i18n-aria="langAria" aria-label="언어 선택">
+          <button type="button" data-lang="ko" lang="ko" aria-pressed="true">KR</button>
+          <button type="button" data-lang="zh" lang="zh-Hant-TW" aria-pressed="false">繁體中文</button>
+          <button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+        </div>
+        <button type="button" class="pouch-btn" id="pouch-open" aria-haspopup="dialog" aria-label="내 파우치 열기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>
+          <span class="pouch-btn__label" data-i18n="pouch">내 파우치</span>
+          <span class="pouch-btn__count" id="pouch-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 탭 + 검색 (세부 필터는 검색창 옆 버튼 안에 접어 둠) -->
+    <div class="controls">
+      <nav class="tabs" id="gnb" data-i18n-aria="gnbAria" aria-label="품목 분류"></nav>
+
+      <div class="search" role="search">
+        <label class="sr-only" for="search-input" data-i18n="searchLabel">제품 검색</label>
+        <div class="search__field">
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input
+            id="search-input"
+            type="search"
+            data-i18n-ph="searchPlaceholder"
+            placeholder="틴트, 블러셔, 팔레트… 무엇이든 검색"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            aria-describedby="search-help"
+          />
+          <button type="button" class="search__clear" id="search-clear" data-i18n-aria="searchClear" aria-label="검색어 지우기" hidden>×</button>
+        </div>
+        <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel" data-i18n-aria="filterToggle" aria-label="상세 필터">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+          <span class="filter-toggle__count" id="filter-count" hidden>0</span>
+        </button>
+        <p class="sr-only" id="search-help" data-i18n="searchHelp"></p>
+      </div>
+
+      <div class="search__suggest" id="search-suggest"></div>
+
+      <!-- 세부 필터 (기본 접힘) -->
+      <section class="filter-panel" id="filter-panel" data-i18n-aria="filterToggle" aria-label="상세 필터">
+        <div class="filter-panel__clip">
+          <div class="filter-panel__body">
+            <div class="specs" id="spec-filters"></div>
+            <div class="filter-panel__foot">
+              <p class="filter-panel__status" id="spec-status" aria-live="polite"></p>
+              <button type="button" class="reset-btn" id="spec-reset" data-i18n="resetFilters">필터 초기화</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="results" data-i18n-aria="resultsAria" aria-label="제품 목록">
+      <p class="results__summary" id="results-summary" aria-live="polite"></p>
+
+      <ul class="grid" id="product-grid"></ul>
+
+      <div class="empty" id="empty-state" hidden>
+        <div class="empty__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        </div>
+        <p class="empty__text" id="empty-text"></p>
+        <button type="button" class="empty__reset" id="reset-filters"></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 1:1 비교 카드 (항상 하단에 떠 있음) -->
+  <aside class="compare-bar" id="compare-bar" data-i18n-aria="compareBarAria" aria-label="1:1 비교">
+    <div class="compare-bar__inner">
+      <div class="compare-bar__head">
+        <p class="compare-bar__title"><span data-i18n="compareBarTitle">1:1 비교</span> <em id="compare-count">0 / 2</em></p>
+        <button type="button" class="link-btn" id="compare-clear" data-i18n="compareClear">비우기</button>
+      </div>
+      <ul class="compare-bar__slots" id="compare-slots"></ul>
+      <button type="button" class="cta-btn" id="compare-open" disabled></button>
+    </div>
+  </aside>
+
+  <!-- 단독 상세 모달 -->
+  <dialog class="detail-modal" id="detail-modal" aria-labelledby="detail-title">
+    <div class="detail-modal__head">
+      <p class="detail-modal__eyebrow" id="detail-eyebrow"></p>
+      <button type="button" class="close-btn" id="detail-close" data-i18n-aria="closeDetail" aria-label="상세 창 닫기">×</button>
+    </div>
+    <div class="detail-modal__body" id="detail-body"></div>
+    <div class="detail-modal__actions" id="detail-actions"></div>
+  </dialog>
+
+  <!-- 1:1 비교 모달 -->
+  <dialog class="compare-modal" id="compare-modal" aria-labelledby="compare-title">
+    <div class="compare-modal__head">
+      <h2 class="compare-modal__title" id="compare-title">1:1 <span>VS</span></h2>
+      <button type="button" class="close-btn" id="compare-close" data-i18n-aria="closeCompare" aria-label="비교 창 닫기">×</button>
+    </div>
+    <div class="compare-modal__body" id="compare-table-wrap"></div>
+    <p class="compare-modal__foot" data-i18n="compareFoot"></p>
+  </dialog>
+
+  <!-- 위시 파우치 드로어 -->
+  <dialog class="drawer" id="pouch-drawer" aria-labelledby="pouch-title">
+    <div class="drawer__head">
+      <div>
+        <h2 class="drawer__title" id="pouch-title" data-i18n="pouch">내 파우치</h2>
+        <p class="drawer__sub" id="pouch-sub"></p>
+      </div>
+      <button type="button" class="close-btn" id="pouch-close" data-i18n-aria="closePouch" aria-label="파우치 닫기">×</button>
+    </div>
+
+    <ul class="drawer__list" id="pouch-list"></ul>
+
+    <div class="drawer__empty" id="pouch-empty">
+      <div class="empty__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>
+      </div>
+      <p class="empty__text" data-i18n="pouchEmpty"></p>
+    </div>
+
+    <div class="drawer__foot" id="pouch-foot">
+      <div class="drawer__total">
+        <span data-i18n="pouchTotal">총 예상 금액</span>
+        <strong id="pouch-total">₩0</strong>
+      </div>
+      <button type="button" class="link-btn" id="pouch-clear" data-i18n="pouchClear">파우치 비우기</button>
+      <p class="drawer__note" data-i18n="pouchNote"></p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <p class="footer__notice" data-i18n="notice"></p>
+    <p data-i18n="footer">© 2026 HUE ARCHIVE</p>
+  </footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

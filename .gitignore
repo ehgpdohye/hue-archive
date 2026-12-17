@@ -1,0 +1,14 @@
+# 로컬 전용 인수인계 문서 (원격 저장소에 올리지 않음)
+HANDOFF.md
+
+# OS 임시 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 편집기 · 로그
+.vscode/
+.idea/
+*.log
+*.bak
+*~
